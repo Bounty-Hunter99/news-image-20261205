@@ -224,12 +224,14 @@ CONTINENTS = [
 def draw_map(x, y, pins, counts):
     d.rounded_rectangle([x, y, x + 308, y + 104], 6, fill=(219, 234, 254), outline=LINE)
     d.text((x + 8, y + 5), "WHERE IT HAPPENED", font=sans_b(10.5), fill=NAVY)
+    d.text((x + 300 - d.textlength("pins 1-12 = cards", font=sans(8.5)), y + 6), "pins 1-12 = cards", font=sans(8.5), fill=GREY)
     for pts, label in CONTINENTS:
         d.polygon([(x + 4 + px, y + 14 + py * 0.78) for px, py in pts], fill=(187, 247, 208), outline=TEAL)
     d.line([x + 6, y + 56, x + 302, y + 56], fill=(147, 197, 253), width=1)
-    for px, py, color in pins:
+    for i, (px, py, color) in enumerate(pins):
         cx, cy = x + 4 + px, y + 14 + py * 0.78
-        d.ellipse([cx - 3.5, cy - 3.5, cx + 3.5, cy + 3.5], fill=color, outline=(255, 255, 255))
+        d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=color, outline=(255, 255, 255))
+        d.text((cx, cy), str(i + 1), font=sans_b(8), fill=(255, 255, 255), anchor="mm")
     d.text((x + 8, y + 88), counts, font=sans_b(9.5), fill=INK)
 
 
@@ -291,16 +293,21 @@ def lead_scene_big(kind, x, y, w, h):
         SCENES[kind](x + w // 2 - 17, y + h // 2 - 16)
 
 
-def card(x, y, w, h, region, color, headline, summary, source, scene):
+def card(x, y, w, h, region, color, headline, summary, source, scene, num=None, caption=None):
     d.rounded_rectangle([x, y, x + w, y + h], 8, fill=CARD, outline=LINE, width=1)
+    if num is not None:
+        d.ellipse([x + w - 26, y + 6, x + w - 8, y + 24], fill=NAVY)
+        d.text((x + w - 17, y + 15), str(num), font=sans_b(10), fill=(255, 255, 255), anchor="mm")
     tag(x + 10, y + 9, region, color)
-    d.text((x + w - 10 - d.textlength(source, font=sans(10)), y + 12), source, font=sans(10), fill=GREY)
+    d.text((x + w - 32 - d.textlength(source, font=sans(10)), y + 12), source, font=sans(10), fill=GREY)
     hy = text_block(x + 10, y + 31, headline, serif_b(16.5), INK, w - 92, 18.5, 2)
     text_block(x + 10, hy + 2, summary, sans(12), GREY, w - 88, 14, 2)
     sx, sy = x + w - 76, y + h - 52
     d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=(219, 234, 254), outline=LINE)
     d.rectangle([sx + 2, sy + 30, sx + 64, sy + 40], fill=PANEL)
-    SCENES[scene](sx + 16, sy + 5)
+    SCENES[scene](sx + 16, sy + 1)
+    if caption:
+        d.text((sx + 33, sy + 37.5), caption, font=sans_b(7), fill=INK, anchor="mm")
 
 
 def render(data):
@@ -309,8 +316,6 @@ def render(data):
     centered(16, "THE WORLD IN ONE DAY", serif_b(50), INK)
     centered(74, data["date_caps"], sans_b(24), RED)
     centered(104, data["strap"], sans(14), GREY)
-    d.rounded_rectangle([W - 150, 18, W - 24, 40], 4, fill=RED)
-    d.text((W - 140, 22), "FINAL EDITION", font=sans_b(12), fill=(255, 255, 255))
     d.line([24, 128, W - 24, 128], fill=INK, width=3)
 
     # map + timeline + date check band
@@ -324,13 +329,15 @@ def render(data):
     d.rounded_rectangle([24, ly, 540, ly + 164], 8, fill=NAVY, outline=LINE)
     d.rounded_rectangle([44, ly + 44, 230, ly + 142], 6, fill=(240, 234, 214))
     lead_scene_big(data["lead"]["scene"], 44, ly + 44, 186, 98)
+    d.ellipse([50, ly + 50, 68, ly + 68], fill=RED)
+    d.text((59, ly + 59), "1", font=sans_b(11), fill=(255, 255, 255), anchor="mm")
     d.text((248, ly + 12), data["lead"]["kicker"], font=sans_b(12), fill=(250, 204, 21))
     src = data["lead"]["source"]
     d.text((530 - d.textlength(src, font=sans(10.5)), ly + 12), src, font=sans(10.5), fill=(147, 197, 253))
     text_block(248, ly + 32, data["lead"]["headline"], serif_b(22), (255, 255, 255), 274, 25, 4)
     text_block(248, ly + 110, data["lead"]["summary"], sans(12.5), (219, 234, 254), 274, 15.5, 3)
     for i, s in enumerate(data["side"]):
-        card(552, ly + i * 84, 448, 80, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"])
+        card(552, ly + i * 84, 448, 80, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"], num=i + 2, caption=s.get("caption"))
 
     # 3x3 grid
     gy = ly + 174
@@ -338,7 +345,7 @@ def render(data):
     for i, s in enumerate(data["grid"]):
         x = 24 + (i % 3) * (cw + gap)
         y = gy + (i // 3) * (chh + gap)
-        card(x, y, cw, chh, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"])
+        card(x, y, cw, chh, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"], num=i + 4, caption=s.get("caption"))
 
     # by the numbers
     ny = gy + 3 * (chh + gap) + 2
@@ -351,10 +358,10 @@ def render(data):
     d.text((24, ay + 6), data["also_title"], font=sans_b(15), fill=INK)
     col_w = (W - 48 - 16) // 2
     rows = (len(data["also"]) + 1) // 2
-    spacing = 15 if rows <= 11 else 14.2
+    spacing = 15 if rows <= 11 else (14.2 if rows == 12 else 13.2)
     for i, (region, text) in enumerate(data["also"]):
         x = 24 + (i // rows) * (col_w + 16)
-        y = ay + 29 + (i % rows) * spacing
+        y = ay + 27 + (i % rows) * spacing
         d.text((x, y), region, font=sans_b(10.5), fill=RED)
         rw = d.textlength(region, font=sans_b(10.5)) + 8
         text_block(x + rw, y - 1, text, sans(11), INK, col_w - rw, 13, 1)
@@ -369,23 +376,23 @@ def render(data):
 
 
 # ---- DATA: Saturday 5 December 2026 ----
-# Sources: Reuters/AP wires, NYT, Kompas, ESA/CNSA, Africa CDC,
-# F1, market data — all 5 Dec 2026.
+# Sources: Reuters/AP wires, NYT, CNSA, Africa CDC, F1,
+# market data — all 5 Dec 2026.
 DATA = {
     "date_caps": "S A T U R D A Y  ·  5  D E C E M B E R  2 0 2 6",
-    "strap": "35 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
+    "strap": "38 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
     "day_line": "Saturday 5 December 2026 — the day this page sums up.",
     "day_sentence": "A Saturday of barrages and ballots: Ukraine hit by 123 drones, a mine siege ends, Gambia votes with marbles.",
     "pins": [
-        (52, 34, RED), (70, 84, GOLD), (152, 28, NAVY), (158, 62, GOLD),
-        (196, 30, RED), (206, 44, RED), (238, 52, TEAL), (262, 84, TEAL),
-        (222, 34, NAVY), (168, 52, RED),
+        (178, 26, RED), (228, 40, GOLD), (48, 40, RED), (222, 44, RED),
+        (156, 62, RED), (148, 56, GOLD), (205, 20, RED), (250, 18, NAVY),
+        (166, 84, TEAL), (38, 30, NAVY), (62, 38, RED), (216, 54, RED),
     ],
-    "map_counts": "ASIA 10 · EUR 8 · AFR 5 · AMER 7 · OCE 2 · SPACE 3",
+    "map_counts": "ASIA 9 · EUR 8 · AFR 6 · AMER 8 · OCE 2 · SPACE 3",
     "bands": [
         ("00–04", "Ukraine barrage; Sarov blast"),
         ("04–08", "Reko Diq siege; Gambia polls open"),
-        ("08–12", "Papua response; Tianwen-2 sampling"),
+        ("08–12", "Plateau attack; Tianwen-2 sampling"),
         ("12–16", "Hadjar pole; markets slide"),
         ("16–20", "Hasan executed; siege ends"),
         ("20–24", "Gambia polls close; counts begin"),
@@ -400,46 +407,48 @@ DATA = {
     "side": [
         {"region": "PAKISTAN · ASIA", "color": GOLD, "source": "AP",
          "headline": "Reko Diq siege ends: 8 hostages dead",
-         "summary": "All 7 gunmen killed; 1,000 mine staff evacuated.", "scene": "mine"},
+         "summary": "All 7 gunmen killed; 1,000 mine staff evacuated.", "scene": "mine", "caption": "siege ends"},
         {"region": "TEXAS · USA", "color": RED, "source": "AP",
          "headline": "Fort Hood shooter executed",
-         "summary": "By firing squad — first U.S. military execution in over six decades.", "scene": "gavel"},
+         "summary": "By firing squad — first U.S. military execution in over six decades.", "scene": "gavel", "caption": "firing squad"},
     ],
     "grid": [
         {"region": "HORMUZ · MIDDLE EAST", "color": RED, "source": "Reuters",
          "headline": "F-16 down near Hormuz; pilot rescued",
-         "summary": "Iran claims five tankers hit; friendly fire probed.", "scene": "tanker"},
-        {"region": "PAPUA · INDONESIA", "color": TEAL, "source": "Kompas",
-         "headline": "Prabowo orders humane Papua path",
-         "summary": "1,900 police deployed; 11,111 displaced, toll 62.", "scene": "mountain"},
+         "summary": "Iran claims five tankers hit; friendly fire probed.", "scene": "tanker", "caption": "jet down"},
+        {"region": "NIGERIA · AFRICA", "color": RED, "source": "AP",
+         "headline": "Gunmen kill 50+ in Plateau villages",
+         "summary": "Attackers raided rural communities overnight.", "scene": "flame", "caption": "villages raided"},
         {"region": "GAMBIA · AFRICA", "color": GOLD, "source": "AP",
          "headline": "Gambia votes with marbles; polls close",
-         "summary": "Barrow seeks third term; Touray first woman candidate.", "scene": "ballot"},
+         "summary": "Barrow seeks third term; Touray first woman candidate.", "scene": "ballot", "caption": "marble vote"},
         {"region": "RUSSIA · EUROPE", "color": RED, "source": "Reuters",
          "headline": "Blast at Sarov nuclear centre kills five",
-         "summary": "No radiation release indicated at weapons site.", "scene": "atom"},
+         "summary": "No radiation release indicated at weapons site.", "scene": "atom", "caption": "nuclear blast"},
         {"region": "SCIENCE · SPACE", "color": NAVY, "source": "CNSA",
          "headline": "Tianwen-2 samples asteroid Kamoalewa",
-         "summary": "Smallest body ever sampled; return set for 2027.", "scene": "rocket"},
+         "summary": "Smallest body ever sampled; return set for 2027.", "scene": "rocket", "caption": "asteroid sampled"},
         {"region": "HEALTH · AFRICA", "color": TEAL, "source": "Global Fund",
          "headline": "$40 HIV prevention drug arrives in Zambia",
-         "summary": "Twice-yearly lenacapavir, nearly 100% effective.", "scene": "pill"},
+         "summary": "Twice-yearly lenacapavir, nearly 100% effective.", "scene": "pill", "caption": "prevention arrives"},
         {"region": "TECH · MARKETS", "color": NAVY, "source": "SEC · FT",
          "headline": "Nvidia misses SEC filing deadline",
-         "summary": "Cites material weaknesses amid Huang probe.", "scene": "lock"},
+         "summary": "Cites material weaknesses amid Huang probe.", "scene": "lock", "caption": "filing missed"},
         {"region": "MARKETS · USA", "color": RED, "source": "Market data",
          "headline": "Stocks slide: Nasdaq down 2.4%",
-         "summary": "Dow -0.8%, S&P -1.5% as AI hardware crunch bites.", "scene": "chart"},
+         "summary": "Dow -0.8%, S&P -1.5% as AI hardware crunch bites.", "scene": "chart", "caption": "stocks slide"},
         {"region": "SPORT · F1", "color": RED, "source": "F1",
          "headline": "Hadjar takes maiden F1 pole in Abu Dhabi",
-         "summary": "Rookie beats Verstappen to pole for finale.", "scene": "f1"},
+         "summary": "Rookie beats Verstappen to pole for finale.", "scene": "f1", "caption": "maiden pole"},
     ],
-    "numbers": "BY THE NUMBERS   ·   12 dead in Ukraine   ·   123 drones   ·   62 Papua toll   ·   12,500 Ebola cases   ·   $40 HIV drug",
+    "numbers": "BY THE NUMBERS   ·   12 dead in Ukraine   ·   123 drones   ·   50+ killed in Plateau   ·   12,500 Ebola cases   ·   $40 HIV drug",
     "also_title": "ALSO TODAY — 5 DECEMBER 2026",
     "also": [
         ("USA", "Bolton sentenced to six months in prison"),
         ("USA", "China, aided by AI, hacked U.S. agencies — report"),
         ("TECH", "TSMC breaks ground on fifth Arizona fab, +$100B"),
+        ("TECH", "Cognition raises $3B+ at $78B valuation"),
+        ("TECH", "Alibaba unveils Qwen4-35B model"),
         ("SCIENCE", "Gaia's new release: a 'discovery machine'"),
         ("SPORT", "Marchand breaks 400m medley world record"),
         ("SPORT", "Inter recover from 3 down to draw 4–4 Frosinone"),
@@ -454,14 +463,15 @@ DATA = {
         ("CHINA", "Fujian tunnel truck fire kills 26"),
         ("TUNISIA", "Boat sinks: 23 migrants dead, incl. 4 children"),
         ("CULTURE", "Trump pardons Billie Holiday posthumously"),
-        ("NIGERIA", "Gunmen kill at least 50 in Plateau villages"),
         ("AFRICA", "Ebola: 12,500 cases, 6,166 deaths (Africa CDC)"),
         ("KOREA", "Seoul court cuts Yoon's sentence to 23 years"),
         ("INDIA", "Central bank raises rates 50 basis points"),
         ("GAZA", "Meningitis warning as camps flood"),
         ("YEMEN", "Houthi missile hits Saudi port pier"),
+        ("S. SUDAN", "Voter registration closes at 2,862,400"),
+        ("GERMANY", "AfD seeks first state premier in Saxony-Anhalt"),
     ],
-    "footer": "Every story happened or was first reported on Saturday 5 December 2026 · Sources: Reuters, AP, Kompas, CNSA, Africa CDC",
+    "footer": "Every story happened or was first reported on Saturday 5 December 2026 · Sources: Reuters, AP, CNSA, Africa CDC",
 }
 
 if __name__ == "__main__":
