@@ -173,7 +173,6 @@ def sc_gavel(x, y, w, h):
     for px in (0.28, 0.36, 0.44):
         d.ellipse([x + w * px, gy - 16, x + w * px + 5, gy - 11], fill=INK)
         d.line([x + w * px + 2, gy - 11, x + w * px + 2, gy - 5], fill=INK, width=2)
-    d.text((x + w / 2, y + 10), "FORT HOOD · TEXAS", font=sans_b(9), fill=NAVY, anchor="mm")
 
 
 def sc_f1(x, y, w, h):
@@ -425,13 +424,13 @@ def render(data):
 
     # UTC strip
     d.rectangle([0, 118, W, 144], fill=RED)
-    d.text((24, 124), data["utc_label"], font=sans_b(12), fill=(255, 255, 255))
-    ux = 150
+    d.text((24, 124), data["utc_label"], font=sans_b(11.5), fill=(255, 255, 255))
+    ux = 142
     for t, label in data["utc"]:
-        d.text((ux, 124), t, font=sans_b(12), fill=(254, 226, 226))
-        ux += d.textlength(t, font=sans_b(12)) + 6
-        d.text((ux, 124), label, font=sans(12), fill=(255, 255, 255))
-        ux += d.textlength(label, font=sans(12)) + 18
+        d.text((ux, 124), t, font=sans_b(11.5), fill=(254, 226, 226))
+        ux += d.textlength(t, font=sans_b(11.5)) + 5
+        d.text((ux, 124), label, font=sans(11.5), fill=(255, 255, 255))
+        ux += d.textlength(label, font=sans(11.5)) + 14
 
     # stats row
     sy = 150
@@ -505,7 +504,7 @@ DATA = {
     "box_note": "all dated 5 Dec",
     "utc_label": "SATURDAY IN UTC",
     "utc": [
-        ("03:59", "Tianwen-2 touches asteroid"),
+        ("03:59", "Tianwen-2 samples"),
         ("08:00", "Gambia polls open"),
         ("14:00", "Hadjar takes F1 pole"),
         ("17:00", "Gambia polls close"),
@@ -535,22 +534,22 @@ DATA = {
     ],
     "smalls": [
         {"region": "GAZA · AID", "headline": "Storms flood Gaza tent camps",
-         "summary": "WHO: 570 meningitis cases since October.", "source": "WHO · AP", "tag": "REPORTED",
+         "summary": "WHO: 570 meningitis cases.", "source": "WHO · AP", "tag": "REPORTED",
          "scene": "tent", "banner": "CAMPS FLOODED"},
         {"region": "SUDAN · WAR", "headline": "Drone strikes kill 35 civilians",
-         "summary": "Wedding guests among the dead in Kordofan.", "source": "Reuters", "tag": "CONFIRMED",
+         "summary": "Wedding guests among dead.", "source": "Reuters", "tag": "CONFIRMED",
          "scene": "flame", "banner": "35 KILLED"},
         {"region": "SAUDI ARABIA · YEMEN", "headline": "Saudis down Houthi missile",
-         "summary": "It was aimed at Riyadh; a drone was also downed.", "source": "Coalition", "tag": "OFFICIAL",
+         "summary": "Aimed at Riyadh; drone downed.", "source": "Coalition", "tag": "OFFICIAL",
          "scene": "tanker", "banner": "INTERCEPTED"},
         {"region": "IRAN · GULF", "headline": "Iran says 5 tankers exploded",
          "summary": "No ship named; unconfirmed.", "source": "IRNA", "tag": "CLAIM",
          "scene": "tanker", "banner": "IRAN'S CLAIM"},
         {"region": "THE GAMBIA · VOTE", "headline": "Gambia votes with marbles",
-         "summary": "Barrow seeks a third term vs six rivals.", "source": "AP", "tag": "CONFIRMED",
+         "summary": "Barrow seeks third term.", "source": "AP", "tag": "CONFIRMED",
          "scene": "ballot", "banner": "MARBLE VOTE"},
         {"region": "VENEZUELA · POLITICS", "headline": "Stones thrown at Machado's convoy",
-         "summary": "Venezuela's opposition leader was unhurt.", "source": "AP", "tag": "CONFIRMED",
+         "summary": "Opposition leader unhurt.", "source": "AP", "tag": "CONFIRMED",
          "scene": "car", "banner": "CONVOY HIT"},
         {"region": "CHINA · SPACE", "headline": "Tianwen-2 collects asteroid samples",
          "summary": "Probe touched Kamoalewa, 03:59 UTC.", "source": "CNSA", "tag": "OFFICIAL",
@@ -575,7 +574,7 @@ DATA = {
     "date_short": "5 DEC",
     "also": [
         ("USA", "Bolton sentenced to six months", "AP"),
-        ("USA", "China, aided by AI, hacked US agencies", "Report"),
+        ("USA", "China AI-hacked US agencies", "Report"),
         ("Tech", "TSMC breaks ground on 5th Arizona fab", "AP"),
         ("Tech", "Cognition raises $3B+ at $78B valuation", "FT"),
         ("Tech", "Alibaba unveils Qwen4-35B model", "AP"),
