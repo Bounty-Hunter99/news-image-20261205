@@ -733,5 +733,139 @@ DATA = {
     "footer2": "All drawings are original vector art made in code, not photographs. Sources named on each card. Compiled 6 Dec from 5 Dec reports.",
 }
 
+
+# ---- V8 layout (Dec 5 only): timeline + numbers row + 5-wide cards, modelled on Dec 5 top entries ----
+def render_v8(data):
+    d.rectangle([0, 0, W, H], fill=(250, 246, 236))
+    d.rectangle([0, 0, W, 118], fill=NAVY)
+    d.text((22, 10), data["kicker"], font=sans_b(11), fill=(251, 191, 36))
+    d.text((20, 26), data["date_title"], font=serif_b(45), fill=(255, 255, 255))
+    d.text((22, 92), data["subhead"], font=sans(13.5), fill=(203, 213, 225))
+    d.rounded_rectangle([W - 252, 12, W - 16, 106], 8, outline=(251, 191, 36), width=2)
+    d.text((W - 134, 22), "48 stories", font=serif_b(24), fill=(255, 255, 255), anchor="ma")
+    d.text((W - 134, 56), "6 continents + space", font=sans_b(11.5), fill=(251, 191, 36), anchor="ma")
+    d.text((W - 134, 74), "13 fields · all dated 5 Dec", font=sans(10.5), fill=(203, 213, 225), anchor="ma")
+    y = 126
+    d.text((22, y), "Saturday\nin numbers", font=sans_b(11), fill=RED)
+    stats5 = [("12", "killed by Russian strikes (1)"), ("8", "hostages killed at Reko Diq (3)"), ("1.1M+", "Gambia voters (4)"), ("28th", "Zaporizhzhia blackout (16)"), ("65 yrs", "since last US execution (2)")]
+    sx = 130
+    for i, (num, lab) in enumerate(stats5):
+        d.line([sx - 8, y, sx - 8, y + 30], fill=(203, 213, 225), width=1)
+        d.text((sx, y), num, font=serif_b(22), fill=NAVY)
+        lx = sx + d.textlength(num, font=serif_b(22)) + 7
+        for li, ln in enumerate(wrap(lab, sans(9.5), 100)[:2]):
+            d.text((lx, y + 2 + li * 11), ln, font=sans(9.5), fill=GREY)
+        sx += 178
+    ty = y + 56
+    d.text((22, ty - 10), "The day\nin UTC", font=sans_b(11), fill=RED)
+    d.line([130, ty, W - 24, ty], fill=NAVY, width=2)
+    for i, (t, lab) in enumerate(data["utc"]):
+        cx = 160 + i * (W - 210) / max(1, len(data["utc"]) - 1)
+        d.ellipse([cx - 4, ty - 4, cx + 4, ty + 4], fill=RED if i % 2 else NAVY)
+        anch = "ra" if i == len(data["utc"]) - 1 else "ma"
+        if i % 2 == 0:
+            d.text((cx, ty - 24), t + " " + lab, font=sans_b(9.5), fill=NAVY, anchor=anch)
+        else:
+            d.text((cx, ty + 8), t + " " + lab, font=sans_b(9.5), fill=NAVY, anchor=anch)
+    hy = ty + 36
+    hh = 250
+    cw = (W - 44 - 16) / 3
+    for i, c in enumerate(data["heroes"]):
+        x = 22 + i * (cw + 8)
+        d.rounded_rectangle([x, hy, x + cw, hy + hh], 6, fill=(255, 255, 255), outline=(203, 213, 225))
+        SCENES[c["scene"]](x + 3, hy + 3, cw - 6, 84)
+        d.ellipse([x + 8, hy + 8, x + 30, hy + 30], fill=RED, outline=(255, 255, 255), width=2)
+        d.text((x + 19, hy + 19), str(i + 1), font=sans_b(12), fill=(255, 255, 255), anchor="mm")
+        btxt = c["banner"]
+        tw = d.textlength(btxt, font=sans_b(9.5)) + 12
+        d.rounded_rectangle([x + cw - tw - 8, hy + 8, x + cw - 8, hy + 26], 3, fill=RED)
+        d.text((x + cw - 8 - tw / 2, hy + 17), btxt, font=sans_b(9.5), fill=(255, 255, 255), anchor="mm")
+        yy = hy + 94
+        d.text((x + 10, yy), c["region"], font=sans_b(10), fill=RED)
+        yy += 15
+        for ln in wrap(c["headline"], serif_b(19), cw - 18)[:2]:
+            d.text((x + 10, yy), ln, font=serif_b(19), fill=INK)
+            yy += 23
+        for ln in wrap(c["summary"], sans(11.5), cw - 18)[:3]:
+            d.text((x + 10, yy), ln, font=sans(11.5), fill=(51, 65, 85))
+            yy += 15
+        yy += 2
+        d.rectangle([x + 10, yy, x + 13, yy + 26], fill=RED)
+        d.text((x + 18, yy), "KEY", font=sans_b(10), fill=NAVY)
+        for li, ln in enumerate(wrap(c["why"], sans(10.5), cw - 52)[:2]):
+            d.text((x + 44, yy + li * 13), ln, font=sans(10.5), fill=(51, 65, 85))
+        d.text((x + 10, hy + hh - 16), c["source"], font=sans(9.5), fill=GREY)
+        tag(x + cw - 10 - (d.textlength(c["tag"], font=sans_b(9)) + 10), hy + hh - 18, c["tag"])
+    sy = hy + hh + 10
+    sh = 138
+    sw = (W - 44 - 32) / 5
+    smalls10 = [c for c in data["smalls"] if "Sydney" not in c["headline"] and "SpiceJet" not in c["headline"]][:10]
+    for i, c in enumerate(smalls10):
+        x = 22 + (i % 5) * (sw + 8)
+        yy0 = sy + (i // 5) * (sh + 8)
+        d.rounded_rectangle([x, yy0, x + sw, yy0 + sh], 6, fill=(255, 255, 255), outline=(203, 213, 225))
+        scn = "rocket" if "Houthi" in c["headline"] else c["scene"]
+        SCENES[scn](x + 3, yy0 + 3, sw - 6, 52)
+        d.ellipse([x + 6, yy0 + 6, x + 22, yy0 + 22], fill=RED, outline=(255, 255, 255), width=1)
+        d.text((x + 14, yy0 + 14), str(i + 4), font=sans_b(9), fill=(255, 255, 255), anchor="mm")
+        btxt = c["banner"]
+        tw = d.textlength(btxt, font=sans_b(7.5)) + 8
+        d.rounded_rectangle([x + sw - tw - 6, yy0 + 6, x + sw - 6, yy0 + 20], 3, fill=RED)
+        d.text((x + sw - 6 - tw / 2, yy0 + 13), btxt, font=sans_b(7.5), fill=(255, 255, 255), anchor="mm")
+        yy = yy0 + 60
+        d.text((x + 7, yy), c["region"], font=sans_b(8), fill=RED)
+        yy += 12
+        for ln in wrap(c["headline"], serif_b(12.5), sw - 14)[:2]:
+            d.text((x + 7, yy), ln, font=serif_b(12.5), fill=INK)
+            yy += 15
+        for ln in wrap(c["summary"], sans(9), sw - 14)[:2]:
+            d.text((x + 7, yy), ln, font=sans(9), fill=(51, 65, 85))
+            yy += 11
+        d.text((x + 7, yy0 + sh - 14), c["source"], font=sans(7.5), fill=GREY)
+        tag(x + sw - 7 - (d.textlength(c["tag"], font=sans_b(9)) + 10), yy0 + sh - 18, c["tag"])
+    by = sy + 2 * (sh + 8) + 2
+    bh = 200
+    mw = 430
+    pins13 = list(data["pins"][:11]) + [data["pins"][13], data["pins"][14]]
+    draw_map(22, by, mw, bh - 18, pins13, data.get("labels", []))
+    d.text((30, by + bh - 14), "12 = space (asteroid)", font=sans(9), fill=GREY)
+    ax = 22 + mw + 10
+    aw = W - 22 - ax
+    d.rounded_rectangle([ax, by, ax + aw, by + bh], 6, fill=NAVY)
+    d.text((ax + 10, by + 6), data["also_title"], font=sans_b(11), fill=(255, 255, 255))
+    d.text((ax + aw - 10, by + 6), "ALL DATED 5 DEC", font=sans_b(8.5), fill=(251, 191, 36), anchor="ra")
+    also = [("India", "SpiceJet grounds flights 5-10 Dec", "PTI"), ("Australia", "Sydney fire bans near 40C", "BoM")] + list(data["also"])
+    half = (len(also) + 1) // 2
+    for ci, chunk in enumerate([also[:half], also[half:]]):
+        cx = ax + 10 + ci * (aw / 2)
+        yy = by + 24
+        for j, (reg, txt, src_) in enumerate(chunk):
+            n = 14 + ci * half + j
+            d.text((cx, yy), str(n), font=sans_b(8), fill=(251, 191, 36))
+            d.text((cx + 20, yy), reg, font=sans_b(8), fill=(147, 197, 253))
+            line = txt + " " + src_
+            maxw = aw / 2 - 30 - d.textlength(reg + " ", font=sans_b(8))
+            while d.textlength(line, font=sans(8)) > maxw and len(line) > 4:
+                line = line[:-2]
+            d.text((cx + 20 + d.textlength(reg + " ", font=sans_b(8)), yy), line, font=sans(8), fill=(226, 232, 240))
+            yy += 9.6
+    dy = by + bh + 8
+    d.text((22, dy), "Date check - not 5 Dec:", font=sans_b(10), fill=RED)
+    d.text((22 + d.textlength("Date check - not 5 Dec: ", font=sans_b(10)), dy), "US F-16 down (4 Dec) · Fujian fire (4 Dec) · Sarov blast (4 Dec) · Billie Holiday pardon (4 Dec) · Nigeria Plateau (3-4 Dec) · Eisenkot deadline (Sun) · Gambia result (Sun)", font=sans(9.5), fill=(51, 65, 85))
+    fy = dy + 20
+    fx = 22
+    for tg, dfn in [("CONFIRMED", "2+ outlets"), ("OFFICIAL", "gov't / army"), ("REPORTED", "one outlet"), ("CLAIM", "unverified")]:
+        c = TAG_COLORS[tg]
+        tw = d.textlength(tg, font=sans_b(8)) + 10
+        d.rounded_rectangle([fx, fy, fx + tw, fy + 15], 3, fill=c)
+        d.text((fx + tw / 2, fy + 7.5), tg, font=sans_b(8), fill=(255, 255, 255), anchor="mm")
+        fx += tw + 4
+        d.text((fx, fy + 2), dfn, font=sans(9), fill=GREY)
+        fx += d.textlength(dfn, font=sans(9)) + 12
+    d.text((fx, fy + 2), "A record, not a forecast: compiled 6 Dec from 5 Dec reports", font=sans(9), fill=GREY)
+    img.save("entry.png")
+    print("saved entry.png v8")
+
+
 if __name__ == "__main__":
-    render(DATA)
+    render_v8(DATA)
