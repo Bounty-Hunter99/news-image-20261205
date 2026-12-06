@@ -384,9 +384,9 @@ def hero_card(x, y, w, h, s, n):
     d.text((x + w / 2, y + 111), s["banner"], font=sans_b(12.5), fill=(255, 255, 255), anchor="mm")
     cy = y + 128
     d.text((x + 10, cy), s["region"], font=sans_b(11), fill=RED)
-    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 2)
-    text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 2)
-    wy = y + h - 54
+    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 20, 2)
+    text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 13.5, 2)
+    wy = y + h - 46
     d.line([x + 10, wy, x + 10, wy + 26], fill=RED, width=3)
     text_block(x + 16, wy, "WHY IT MATTERS " + s["why"], sans(11.5), INK, w - 26, 13.5, 2)
     d.text((x + 10, y + h - 18), s["source"], font=sans(10.5), fill=GREY)
@@ -485,15 +485,15 @@ def render(data):
     heroes = data["heroes"]
     hw = (W - 48 - (len(heroes) - 1) * 8) / len(heroes)
     for i, s in enumerate(heroes):
-        hero_card(24 + i * (hw + 8), hy, hw, 252, s, i + 1)
+        hero_card(24 + i * (hw + 8), hy, hw, 262, s, i + 1)
 
     # smalls
     smalls = data["smalls"]
     cols = 6 if len(smalls) > 8 else 4
     rows = (len(smalls) + cols - 1) // cols
     sw2 = (W - 48 - (cols - 1) * 8) / cols
-    shy = hy + 260
-    shh = 118
+    shy = hy + 270
+    shh = 112
     for i, s in enumerate(smalls):
         small_card(24 + (i % cols) * (sw2 + 8), shy + (i // cols) * (shh + 8), sw2, shh, s, len(heroes) + i + 1)
 
@@ -543,11 +543,11 @@ DATA = {
     "box_note": "all dated 5 Dec",
     "utc_label": "SATURDAY IN UTC",
     "utc": [
-        ("00:29", "Houthi missile downed"),
+        ("00:29", "Houthi missile down"),
         ("03:59", "Tianwen-2 samples"),
-        ("08:00", "Gambia polls open"),
-        ("12:30", "Chelsea-Liverpool"),
-        ("14:00", "Hadjar on pole"),
+        ("08:00", "Gambia polls"),
+        ("12:30", "Chelsea 3-0"),
+        ("14:00", "Hadjar pole"),
         ("19:17", "Hasan executed"),
     ],
     "stats": [
@@ -560,54 +560,54 @@ DATA = {
     ],
     "heroes": [
         {"region": "UKRAINE · WAR", "headline": "Russian strikes kill at least 12; power cut all day",
-         "summary": "123 drones and 25 cruise missiles overnight; deaths in Kyiv region; a Dnipro dam at Kaniv is hit.",
+         "summary": "123 drones, 25 missiles; Dnipro dam at Kaniv hit.",
          "why": "Grid strikes leave millions facing winter blackouts.", "source": "5 Dec · Reuters · Al Jazeera", "tag": "CONFIRMED",
          "scene": "dam", "banner": "12 KILLED"},
         {"region": "UNITED STATES · JUSTICE", "headline": "Firing squad executes Fort Hood gunman",
-         "summary": "Ex-Army major Nidal Hasan killed 13 people at Fort Hood, Texas, in 2009. Executed 19:17 UTC.",
+         "summary": "Nidal Hasan killed 13 at Fort Hood in 2009.",
          "why": "First US military execution since 1961.", "source": "5 Dec · AP · BBC", "tag": "CONFIRMED",
          "scene": "gavel", "banner": "1ST SINCE 1961"},
         {"region": "PAKISTAN · SECURITY", "headline": "Reko Diq mine siege ends: 8 hostages dead",
-         "summary": "Troops end Baloch militants' raid on the Barrick-run gold-copper camp; 7 gunmen killed.",
+         "summary": "Baloch raid on Barrick camp; 7 gunmen killed.",
          "why": "One of the world's largest untapped copper-gold deposits.", "source": "5 Dec · AP · BBC", "tag": "CONFIRMED",
          "scene": "mine", "banner": "8 HOSTAGES DEAD"},
     ],
     "smalls": [
         {"region": "THE GAMBIA · ELECTION", "headline": "Gambia votes as Barrow seeks third term",
-         "summary": "1.1M+ voters; 7 candidates.", "source": "IEC · AP", "tag": "CONFIRMED",
+         "summary": "1.1M+ voters, 7 candidates.", "source": "IEC · AP", "tag": "CONFIRMED",
          "scene": "ballot", "banner": "MARBLE VOTE"},
         {"region": "GAZA · HUMANITARIAN", "headline": "Winter storms flood Gaza tent camps",
-         "summary": "1.4M still in tents; WHO warns.", "source": "WHO · AP", "tag": "REPORTED",
+         "summary": "1.4M in tents; WHO warns.", "source": "WHO · AP", "tag": "REPORTED",
          "scene": "tent", "banner": "TENTS FLOODED"},
         {"region": "SAUDI ARABIA · YEMEN", "headline": "Saudis say Houthi missile downed",
-         "summary": "Ballistic missile and a drone, 00:29.", "source": "Reuters · Al Jazeera", "tag": "REPORTED",
+         "summary": "Missile + drone, 00:29.", "source": "Reuters · Al Jazeera", "tag": "REPORTED",
          "scene": "tanker", "banner": "INTERCEPTED"},
         {"region": "QATAR · DIPLOMACY", "headline": "Doha Forum opens with UN's Guterres",
-         "summary": "24th forum on 'global trust'.", "source": "QNA · Doha Forum", "tag": "OFFICIAL",
+         "summary": "24th forum: 'global trust'.", "source": "QNA · Doha Forum", "tag": "OFFICIAL",
          "scene": "parliament", "banner": "24TH FORUM"},
         {"region": "VENEZUELA · POLITICS", "headline": "Stones thrown at Machado's convoy",
-         "summary": "Leader unhurt on way to Guanare.", "source": "Reuters · AFP", "tag": "CONFIRMED",
+         "summary": "Leader unhurt; Guanare rally.", "source": "Reuters · AFP", "tag": "CONFIRMED",
          "scene": "car", "banner": "LEADER UNHURT"},
         {"region": "IRAN · GULF", "headline": "IRGC says 5 tankers exploded",
-         "summary": "No independent confirmation.", "source": "IRGC · AP", "tag": "CLAIM",
+         "summary": "Unconfirmed.", "source": "IRGC · AP", "tag": "CLAIM",
          "scene": "tanker", "banner": "IRAN CLAIM"},
         {"region": "UAE · FORMULA 1", "headline": "Hadjar takes first F1 pole",
-         "summary": "Beats Antonelli and Russell.", "source": "F1 · Reuters", "tag": "CONFIRMED",
+         "summary": "Beats Antonelli, Russell.", "source": "F1 · Reuters", "tag": "CONFIRMED",
          "scene": "f1", "banner": "MAIDEN POLE"},
         {"region": "ENGLAND · FOOTBALL", "headline": "Chelsea beat 10-man Liverpool 3-0",
          "summary": "Rout at Stamford Bridge.", "source": "Sky · Guardian", "tag": "CONFIRMED",
          "scene": "ball", "banner": "CHE 3-0 LIV"},
         {"region": "AUSTRALIA · WEATHER", "headline": "Fire bans as Sydney nears 40°C",
-         "summary": "Extreme fire danger to NSW.", "source": "BoM · NSW RFS", "tag": "OFFICIAL",
+         "summary": "Extreme NSW fire danger.", "source": "BoM · NSW RFS", "tag": "OFFICIAL",
          "scene": "heat", "banner": "40°C FIRE BAN"},
         {"region": "INDIA · AVIATION", "headline": "SpiceJet halts its scheduled flights",
-         "summary": "Timetable suspended 5 to 10 Dec.", "source": "PTI · SpiceJet", "tag": "OFFICIAL",
+         "summary": "Suspended 5-10 Dec.", "source": "PTI · SpiceJet", "tag": "OFFICIAL",
          "scene": "plane", "banner": "6-DAY HALT"},
         {"region": "CHINA · SPACE", "headline": "Tianwen-2 collects asteroid samples",
-         "summary": "Probe touched Kamoalewa 03:59.", "source": "CNSA", "tag": "OFFICIAL",
+         "summary": "Touched Kamoalewa 03:59.", "source": "CNSA", "tag": "OFFICIAL",
          "scene": "rocket", "banner": "FIRST SAMPLES"},
         {"region": "SUDAN · WAR", "headline": "Drone strikes kill 35 civilians",
-         "summary": "Wedding guests among dead.", "source": "Reuters", "tag": "CONFIRMED",
+         "summary": "Wedding guests dead.", "source": "Reuters", "tag": "CONFIRMED",
          "scene": "flame", "banner": "35 KILLED"},
     ],
     "pins": [
