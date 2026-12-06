@@ -86,15 +86,20 @@ def _flame(cx, cy, s=1.0):
 
 def sc_flame_city(x, y, w, h):
     _sky(x, y, w, h, top=(30, 41, 82), bottom=(71, 55, 40))
-    for i in range(5):
-        bx = x + 8 + i * (w - 16) / 5
-        bh = h * (0.34 + 0.1 * ((i * 7) % 3) / 2)
-        d.rectangle([bx, y + h - bh, bx + (w - 16) / 5 - 4, y + h], fill=(15, 23, 42))
-        for wy in range(3):
-            d.rectangle([bx + 3, y + h - bh + 4 + wy * 9, bx + 7, y + h - bh + 8 + wy * 9], fill=(250, 204, 21))
-    _flame(x + w * 0.62, y + h * 0.5, 1.4)
-    _flame(x + w * 0.3, y + h * 0.58, 1.0)
-    d.ellipse([x + w * 0.78, y + 8, x + w * 0.78 + 12, y + 20], fill=(226, 232, 240))
+    for i in range(7):
+        bx = x + 4 + i * (w - 8) / 7
+        bh = h * (0.3 + 0.12 * ((i * 7) % 3) / 2)
+        d.rectangle([bx, y + h - bh, bx + (w - 8) / 7 - 3, y + h], fill=(15, 23, 42))
+        for wy in range(4):
+            for wx in range(2):
+                if (i + wy + wx) % 3:
+                    d.rectangle([bx + 3 + wx * 6, y + h - bh + 4 + wy * 8, bx + 6 + wx * 6, y + h - bh + 7 + wy * 8], fill=(250, 204, 21))
+    for sx, sy, sr in [(0.62, 0.34, 7), (0.66, 0.26, 9), (0.3, 0.4, 6)]:
+        d.ellipse([x + w * sx - sr, y + h * sy - sr, x + w * sx + sr, y + h * sy + sr], fill=(100, 116, 139))
+    _flame(x + w * 0.62, y + h * 0.5, 1.5)
+    _flame(x + w * 0.3, y + h * 0.58, 1.1)
+    _flame(x + w * 0.82, y + h * 0.62, 0.8)
+    d.ellipse([x + w * 0.86, y + 6, x + w * 0.86 + 11, y + 17], fill=(226, 232, 240))
 
 
 def sc_tanker(x, y, w, h):
@@ -126,7 +131,9 @@ def sc_parliament(x, y, w, h):
     d.ellipse([cx - 13, y + h * 0.3, cx + 13, y + h * 0.3 + 26], outline=RED, width=3, fill=(255, 255, 255))
     d.line([cx, y + h * 0.3 + 13, cx, y + h * 0.3 + 4], fill=RED, width=2)
     d.line([cx, y + h * 0.3 + 13, cx + 7, y + h * 0.3 + 13], fill=INK, width=2)
-    d.text((cx, gy - 4), "61", font=sans_b(11), fill=NAVY, anchor="mm")
+    d.rectangle([x + w * 0.72, gy - 22, x + w * 0.72 + 9, gy], fill=NAVY)
+    d.rectangle([x + w * 0.72 + 12, gy - 22, x + w * 0.72 + 21, gy], fill=RED)
+    d.text((x + w * 0.72 + 10, gy - 26), "27-27", font=sans_b(8.5), fill=NAVY, anchor="mm")
 
 
 def sc_ballot(x, y, w, h):
@@ -135,9 +142,14 @@ def sc_ballot(x, y, w, h):
     for i, c in enumerate(cols):
         bx = x + 12 + i * (w - 24) / 3
         by = y + h * 0.34
-        d.rounded_rectangle([bx, by, bx + (w - 24) / 3 - 6, y + h - 8], 4, fill=c, outline=INK)
+        d.rounded_rectangle([bx, by, bx + (w - 24) / 3 - 6, y + h - 16], 4, fill=c, outline=INK)
         d.ellipse([bx + (w - 24) / 6 - 8, by + 4, bx + (w - 24) / 6 + 8, by + 16], fill=(255, 255, 255), outline=INK)
+        d.text((bx + (w - 24) / 6, by + 26), "●", font=sans(9), fill=(255, 255, 255), anchor="mm")
     d.ellipse([x + w * 0.44, y + 6, x + w * 0.44 + 11, y + 17], fill=(255, 255, 255), outline=INK)
+    for px in (0.18, 0.3, 0.62, 0.74, 0.86):
+        cx = x + w * px
+        d.ellipse([cx - 3, y + h - 14, cx + 3, y + h - 8], fill=INK)
+        d.line([cx, y + h - 8, cx, y + h - 2], fill=INK, width=2)
     d.text((x + w / 2, y + h - 4), "1 MARBLE = 1 VOTE", font=sans_b(8), fill=INK, anchor="mm")
 
 
@@ -149,9 +161,11 @@ def sc_dam(x, y, w, h):
         d.rectangle([x + 14 + i * (w - 28) / 5, gy - h * 0.3, x + 20 + i * (w - 28) / 5, gy - h * 0.12], fill=(148, 163, 184))
     for i in range(2):
         d.arc([x + 6, gy - 12 + i * 6, x + w - 6, gy + 2 + i * 6], 0, 180, fill=(186, 230, 253), width=2)
-    _flame(x + w * 0.7, y + h * 0.3, 1.1)
-    _flame(x + w * 0.3, y + h * 0.22, 0.9)
-    d.line([x + w * 0.1, y + 6, x + w * 0.3, y + h * 0.2], fill=(253, 224, 71), width=2)
+    _flame(x + w * 0.7, y + h * 0.3, 1.2)
+    _flame(x + w * 0.3, y + h * 0.22, 1.0)
+    d.line([x + w * 0.06, y + 4, x + w * 0.3, y + h * 0.2], fill=(253, 224, 71), width=2)
+    d.line([x + w * 0.94, y + 4, x + w * 0.7, y + h * 0.28], fill=(253, 224, 71), width=2)
+    d.ellipse([x + w * 0.08, y + h * 0.12, x + w * 0.08 + 8, y + h * 0.12 + 8], fill=(226, 232, 240))
 
 
 def sc_mine(x, y, w, h):
@@ -339,14 +353,14 @@ def num_badge(x, y, n, color=RED):
 
 def hero_card(x, y, w, h, s, n):
     d.rounded_rectangle([x, y, x + w, y + h], 6, fill=CARD, outline=LINE)
-    SCENES[s["scene"]](x + 4, y + 4, w - 8, 92)
+    SCENES[s["scene"]](x + 4, y + 4, w - 8, 98)
     num_badge(x + 8, y + 8, n)
     if s.get("banner"):
         bf = sans_b(10)
         bw = d.textlength(s["banner"], font=bf) + 12
         d.rectangle([x + w - bw - 4, y + 4, x + w - 4, y + 22], fill=RED)
         d.text((x + w - bw + 2, y + 7), s["banner"], font=bf, fill=(255, 255, 255))
-    cy = y + 102
+    cy = y + 108
     d.text((x + 10, cy), s["region"], font=sans_b(11), fill=RED)
     cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 3)
     cy = text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 3)
@@ -516,7 +530,7 @@ DATA = {
         ("35", "civilians killed by drones in Sudan (5)"),
         ("570", "meningitis cases in Gaza since Oct (4)"),
         ("1961", "last US military execution (3)"),
-        ("03:59", "Tianwen-2 touches asteroid (10)"),
+        ("10", "killed in Uganda bus crash (11)"),
     ],
     "heroes": [
         {"region": "UKRAINE · WAR", "headline": "Russian strikes kill at least 12 across Ukraine",
@@ -554,9 +568,9 @@ DATA = {
         {"region": "CHINA · SPACE", "headline": "Tianwen-2 collects asteroid samples",
          "summary": "Probe touched Kamoalewa, 03:59 UTC.", "source": "CNSA", "tag": "OFFICIAL",
          "scene": "rocket", "banner": "FIRST SAMPLES"},
-        {"region": "RUSSIA · NUCLEAR", "headline": "Blast at Sarov centre kills five",
-         "summary": "No radiation release indicated.", "source": "Reuters", "tag": "REPORTED",
-         "scene": "atom", "banner": "5 KILLED"},
+        {"region": "UGANDA · ROADS", "headline": "Bus and taxi collide, killing 10",
+         "summary": "Six more badly hurt in Kassanda district.", "source": "AP", "tag": "CONFIRMED",
+         "scene": "car", "banner": "10 KILLED"},
         {"region": "ENGLAND · FOOTBALL", "headline": "Chelsea beat Liverpool 3-0",
          "summary": "Liverpool had a man sent off at Stamford Bridge.", "source": "BBC", "tag": "CONFIRMED",
          "scene": "ball", "banner": "CHE 3-0 LIV"},
@@ -567,7 +581,7 @@ DATA = {
     "pins": [
         (178, 26, RED), (228, 40, GOLD), (48, 40, RED), (196, 52, TEAL),
         (162, 62, RED), (206, 48, NAVY), (222, 42, RED), (148, 56, GOLD),
-        (66, 84, RED), (250, 18, NAVY), (205, 20, RED), (152, 28, NAVY),
+        (66, 84, RED), (250, 18, NAVY), (172, 66, RED), (152, 28, NAVY),
         (216, 54, RED),
     ],
     "also_title": "ALSO ON SATURDAY 5 DECEMBER",
@@ -586,7 +600,7 @@ DATA = {
         ("France", "Tourist visas for Russians to be halved", "AFP"),
         ("USA", "NYC subway attack: chef dies, boy charged", "AP"),
         ("Space", "Astronaut to run marathon on ISS treadmill", "NASA"),
-        ("Sport", "Tiger Woods shoots 75 in comeback round", "AP"),
+        ("Russia", "Blast at Sarov nuclear centre kills 5", "Reuters"),
         ("Britain", "MI6 chief warns of catastrophic AI risks", "BBC"),
         ("USA", "Waltz named White House press secretary", "AP"),
         ("Tunisia", "Boat sinks: 23 migrants dead", "AP"),
